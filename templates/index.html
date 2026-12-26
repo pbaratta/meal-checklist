@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Checklist</title>
+	<script src="https://unpkg.com/htmx.org@2.0.4"></script>
+	<style>
+		body { font-family: system-ui, sans-serif; max-width: 560px; margin: 2.5rem auto; padding: 0 1rem; }
+		header { display: flex; justify-content: space-between; align-items: center; }
+		.add-form { display: flex; gap: 0.5rem; margin: 1rem 0; }
+		.add-form input { flex: 1; padding: 0.55rem; font-size: 1rem; }
+		ul { list-style: none; padding: 0; display: grid; gap: 0.5rem; }
+		li { display: flex; align-items: center; gap: 0.6rem; padding: 0.5rem; border: 1px solid #ddd; border-radius: 6px; }
+		.done { text-decoration: line-through; color: #6b7280; }
+		.spacer { flex: 1; }
+		button { padding: 0.45rem 0.75rem; cursor: pointer; }
+	</style>
+</head>
+<body>
+	<header>
+		<h1>Checklist</h1>
+		<form method="post" action="/logout">
+			<button type="submit">Log out</button>
+		</form>
+	</header>
+
+	<form class="add-form" method="post" action="/items">
+		<input name="title" placeholder="New task..." required>
+		<button type="submit">Add</button>
+	</form>
+
+	<ul hx-boost="true">
+		{% for item in items %}
+			<li>
+				<form method="post" action="/items/{{ item.id }}/toggle">
+					<button type="submit">{% if item.done %}Undo{% else %}Done{% endif %}</button>
+				</form>
+				<span class="{% if item.done %}done{% endif %}">{{ item.title }}</span>
+				<span class="spacer"></span>
+				<form method="post" action="/items/{{ item.id }}/delete">
+					<button type="submit">Delete</button>
+				</form>
+			</li>
+		{% else %}
+			<li>No items yet.</li>
+		{% endfor %}
+	</ul>
+</body>
+</html>

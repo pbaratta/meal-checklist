@@ -33,7 +33,7 @@ app.config.update(
 	SESSION_COOKIE_SECURE=os.environ.get('COOKIE_SECURE', '0') == '1',
 )
 
-ADMIN_USERNAME = os.environ.get('ADMIN_USERNAME', 'admin')
+# ADMIN_USERNAME = os.environ.get('ADMIN_USERNAME', 'admin')
 ADMIN_PASSWORD_HASH = os.environ.get('ADMIN_PASSWORD_HASH', '')
 DB_PATH = Path(os.environ.get('DB_PATH', 'app.db'))
 
@@ -96,17 +96,17 @@ def health():
 def login():
 	error = None
 	if request.method == 'POST':
-		username = request.form.get('username', '').strip()
+		# username = request.form.get('username', '').strip()
+		# username == ADMIN_USERNAME and
 		password = request.form.get('password', '')
 		if (
-			username == ADMIN_USERNAME
-			and ADMIN_PASSWORD_HASH
+			ADMIN_PASSWORD_HASH
 			and check_password_hash(ADMIN_PASSWORD_HASH, password)
 		):
 			session.clear()
 			session['logged_in'] = True
 			return redirect(url_for('index'))
-		error = 'Invalid username or password.'
+		error = 'Invalid password.'
 	return render_template('login.html', error=error)
 
 

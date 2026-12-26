@@ -19,7 +19,14 @@ from werkzeug.security import check_password_hash
 load_dotenv()
 
 app = Flask(__name__)
-app.secret_key = os.environ.get('SECRET_KEY', 'dev-only-change-me')
+
+secret_key = os.environ.get("SECRET_KEY")
+if not secret_key:
+    if os.environ.get("FLASK_DEBUG") == "1":
+        secret_key = "dev-only-change-me"
+    else:
+        raise RuntimeError("SECRET_KEY must be set in .env or environment")
+app.secret_key = secret_key
 app.config.update(
 	SESSION_COOKIE_HTTPONLY=True,
 	SESSION_COOKIE_SAMESITE='Lax',

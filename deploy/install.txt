@@ -1,7 +1,43 @@
-# install in /opt/checklist-app
+# INSTALL
+sudo mkdir /opt/meal-checklist
+sudo chown ubuntu:ubuntu /opt/meal-checklist/
 
-sudo cp /opt/checklist-app/deploy/checklist.service /etc/systemd/system/checklist.service
-sudo cp /opt/checklist-app/deploy/Caddyfile /etc/caddy/Caddyfile
+cd /opt/meal-checklist
+git clone https://github.com/pbaratta/meal-checklist.git .
+sudo apt install python3.12-venv caddy
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+
+verify
+	git status
+	.venv/bin/gunicorn --version
+
+source .venv/bin/activate
+cp .env.example .env
+python3 -c "import secrets; print('SECRET_KEY=' + secrets.token_hex(32))" >> .env
+
+# use your own password hash (i might have used a canine name)
+python3 -c "from werkzeug.security import generate_password_hash; print('ADMIN_PASSWORD_HASH=' + generate_password_hash('replace_with_password'))" >> .env
+nano .env
+
+# modify Caddyfile
+nano deploy/Caddyfile
+
+sudo cp deploy/checklist.service /etc/systemd/system/checklist.service
+sudo cp deploy/Caddyfile /etc/caddy/Caddyfile
 sudo systemctl daemon-reload
 sudo systemctl enable --now checklist.service
+sudo systemctl enable --now caddy
 sudo systemctl reload caddy
+
+verify
+	systemctl is-active checklist.service
+	systemctl is-active caddy
+	sudo ss -tulpn | grep -E ':80|:443|:8000'
+
+
+UPDATES
+cd /opt/meal-checklist
+git pull
+.venv/bin/pip install -r requirements.txt
+sudo systemctl restart checklist.service

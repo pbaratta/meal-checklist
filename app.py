@@ -83,6 +83,14 @@ def login_required(view):
 
 	return wrapped
 
+@app.get("/health")
+def health():
+	try:
+		db = get_db()
+		db.execute("SELECT 1").fetchone()
+	except Exception:
+		return {"status": "error"}, 500
+	return {"status": "ok"}, 200
 
 @app.route('/login', methods=['GET', 'POST'])
 def login():

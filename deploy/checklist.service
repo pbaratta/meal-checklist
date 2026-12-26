@@ -1,0 +1,15 @@
+[Unit]
+Description=Flask Checklist App
+After=network.target
+
+[Service]
+User=ubuntu
+WorkingDirectory=/opt/checklist-app
+EnvironmentFile=/opt/checklist-app/.env
+Environment=COOKIE_SECURE=1
+ExecStart=/opt/checklist-app/.venv/bin/gunicorn --workers 1 --threads 4 --bind 127.0.0.1:8000 app:app
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

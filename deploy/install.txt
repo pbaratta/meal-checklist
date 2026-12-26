@@ -1,0 +1,7 @@
+# install in /opt/checklist-app
+
+sudo cp /opt/checklist-app/deploy/checklist.service /etc/systemd/system/checklist.service
+sudo cp /opt/checklist-app/deploy/Caddyfile /etc/caddy/Caddyfile
+sudo systemctl daemon-reload
+sudo systemctl enable --now checklist.service
+sudo systemctl reload caddy
